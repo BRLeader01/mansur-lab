@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bad Exit • Trap Platformer</title>
+<title>Bad Exit • Hard Mode</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;user-select:none}
 body{margin:0;background:#170f20;color:#fff1ce;font:bold 16px monospace;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}
@@ -55,7 +55,7 @@ section button{height:8cqw;font-size:2.6cqw}
 }
 </style>
 <main>
-<canvas width="960" height="540" aria-label="Bad Exit, a desert trap platformer"></canvas>
+<canvas width="960" height="540" aria-label="Bad Exit, an enclosed trap platformer"></canvas>
 <header><span id="brand"></span><button id="menu" aria-label="Pause and return to menu" hidden></button><span id="stats" hidden></span><button id="sound" aria-label="Mute"></button><button id="reset" aria-label="Restart level" hidden></button></header>
 <section id="home"><div class="row"><button class="primary" id="play">PLAY</button><button id="levels">LEVEL SELECT</button></div></section>
 <footer><span id="keys"><kbd>←</kbd> <kbd>→</kbd> MOVE　 <kbd>SPACE</kbd> JUMP　 <kbd>R</kbd> RESTART</span><span id="best"></span></footer>
@@ -74,18 +74,25 @@ if(!CSS.supports('width','1cqw')){
 }
 // World units are pixels. All durations in level data are in 60 Hz ticks.
 // Platforms: [x,y,width,height,optional ID,optional kind]. Door/spawn use foot coordinates.
+// Spikes [baseX,baseY,length,height,hiddenId?,direction?].
+// Trigger bounds use player center X and foot Y. "after" is a zero-based
+// action index. Delay, interval and duration use simulation ticks.
 const levelsData = [
-{"name":"Trust the floor","spawn":[60,424],"door":[853,424],"platforms":[[0,424,960,140]],"spikes":[[440,424,83,32,"s"]],"triggers":[{"x":390,"type":"pop","id":"s"}]},
-{"name":"A minor setback","spawn":[60,424],"door":[851,424],"platforms":[[0,424,275,150],[275,424,135,150,"a"],[410,424,550,150]],"spikes":[[630,424,76,31]],"triggers":[{"x":251,"type":"fall","id":"a"}]},
-{"name":"Mind the gap","spawn":[60,424],"door":[854,424],"platforms":[[0,424,315,140],[315,424,76,140,"a"],[421,424,76,140,"b"],[497,424,463,140]],"spikes":[[714,424,54,33,"s"]],"triggers":[{"x":222,"type":"split","ids":["a","b"],"distance":76},{"x":661,"type":"pop","id":"s"}]},
-{"name":"Wrong address","spawn":[60,424],"door":[786,424],"platforms":[[0,424,960,140],[440,343,145,28]],"spikes":[[272,424,76,32]],"triggers":[{"x":671,"type":"move","to":[490,343]}]},
-{"name":"Heads up","spawn":[60,424],"door":[864,424],"platforms":[[0,424,960,140],[310,-95,120,220,"a"],[663,-95,119,220,"b"]],"spikes":[[494,424,66,32]],"triggers":[{"x":225,"type":"crush","id":"a","bottom":424},{"x":607,"type":"crush","id":"b","bottom":424}]},
-{"name":"Solid advice","spawn":[60,424],"door":[865,424],"platforms":[[0,424,960,140],[270,178,85,246,"w","fake"],[453,343,70,81,"i","hidden"],[731,220,65,204,"v","fake"]],"spikes":[[610,424,55,27,"s"]],"triggers":[{"x":540,"type":"pop","id":"s"}]},
-{"name":"Jump scare","spawn":[60,424],"door":[864,424],"platforms":[[0,424,330,140],[467,424,493,140]],"spikes":[[683,424,66,31]],"triggers":[{"x":157,"end":350,"on":"jump","type":"saw","from":[614,400],"speed":-7}]},
-{"name":"Left is right","spawn":[60,424],"door":[866,424],"platforms":[[0,424,265,140],[383,424,577,140]],"spikes":[[660,424,78,29,"s"]],"triggers":[{"x":478,"type":"reverse","duration":165},{"x":597,"type":"pop","id":"s"}]},
-{"name":"Missed connection","spawn":[60,424],"door":[835,424],"platforms":[[0,424,245,145],[245,424,129,145,"a"],[374,424,586,145],[445,335,130,26],[661,-95,104,220,"b"]],"spikes":[[496,424,52,28]],"triggers":[{"x":215,"type":"fall","id":"a"},{"x":580,"type":"crush","id":"b","bottom":424},{"x":780,"type":"move","to":[481,335]}]},
-{"name":"One last thing","spawn":[45,424],"door":[840,424],"platforms":[[0,424,224,145],[224,424,64,145,"a"],[308,424,64,145,"b"],[372,424,588,145],[640,218,55,206,"f","fake"]],"spikes":[[522,424,67,30,"s"],[776,424,51,31,"t"]],"triggers":[{"x":120,"type":"split","ids":["a","b"],"distance":64},{"x":111,"end":260,"on":"jump","type":"saw","from":[520,400],"speed":-7},{"x":476,"type":"pop","id":"s"},{"x":681,"type":"move","to":[875,424]},{"x":734,"type":"pop","id":"t"}]}
-];
+{"name":"Welcome back","spawn":[54,424],"door":[849,358],"platforms":[[0,424,228,136,null],[228,424,140,136,"a"],[368,424,195,136,null],[563,358,397,202,null],[32,80,123,235,null]],"spikes":[[403,424,54,29,"b","up"],[722,358,63,29,"c","up"]],"triggers":[{"x":198,"type":"fall","id":"a","delay":0},{"x":362,"type":"pop","id":"b","onLand":true,"delay":12,"end":522},{"x":683,"type":"pop","id":"c"}]},
+{"name":"Duck, duck, oops","spawn":[54,424],"door":[855,424],"platforms":[[0,424,395,136,null],[395,424,120,136,"a"],[515,424,445,136,null],[95,80,227,229,null],[675,80,110,190,"b"]],"spikes":[[197,424,36,21,"s","up"],[176,309,95,20,null,"down"],[800,424,36,29,"d","up"]],"triggers":[{"x":157,"type":"pop","id":"s"},{"x":360,"type":"fall","id":"a","delay":0},{"x":606,"type":"crush","id":"b","bottom":424},{"x":777,"type":"pop","id":"d"}]},
+{"name":"Terms and conditions","spawn":[54,424],"door":[847,276],"platforms":[[0,424,219,136,null],[304,351,166,209,null],[470,351,92,209,"a"],[562,351,143,209,null],[770,276,190,284,null]],"spikes":[[304,362,50,27,"w","left"],[621,351,42,29,"b","up"],[34,351,50,27,"d","right"]],"triggers":[{"x":165,"type":"pop","id":"w"},{"x":419,"type":"fall","id":"a","delay":17},{"x":570,"type":"pop","id":"b"},{"x":91,"type":"pop","id":"d"}]},
+{"name":"Lost and found","spawn":[54,424],"door":[784,424],"platforms":[[0,424,960,136,null],[434,341,139,25],[245,259,140,25],[32,80,133,212,null]],"spikes":[[264,424,66,29,"s","up"],[650,424,36,29,"d","up"]],"triggers":[{"x":232,"type":"pop","id":"s"},{"x":609,"type":"pop","id":"d"},{"x":716,"type":"move","to":[481,341]},{"x":0,"type":"move","to":[289,259],"end":578,"yEnd":350,"after":2,"teleport":true}]},
+{"name":"No stopping","spawn":[54,424],"door":[853,347],"platforms":[[0,424,198,136,null],[198,424,49,136,"b0"],[247,424,49,136,"b1"],[296,424,49,136,"b2"],[345,424,49,136,"b3"],[394,424,49,136,"b4"],[443,424,49,136,"b5"],[492,424,49,136,"b6"],[541,424,49,136,"b7"],[590,424,107,136,null],[697,347,263,213,null],[205,80,143,207,null]],"spikes":[[469,424,46,29,"s","up"],[635,424,38,29,"d","up"]],"triggers":[{"x":199,"type":"bridge","ids":["b0","b1","b2","b3","b4","b5","b6","b7"],"interval":9,"delay":9},{"x":415,"type":"pop","id":"s"},{"x":545,"type":"pop","id":"d","onLand":true,"delay":5},{"x":635,"type":"slide","id":"d","to":553,"speed":9}]},
+{"name":"Technical difficulties","spawn":[54,424],"door":[849,424],"platforms":[[0,424,257,136,null],[391,424,259,136,null],[650,424,117,136,"a"],[767,424,193,136,null],[473,245,60,179,null,"fake"],[329,80,107,162,"c"]],"spikes":[[552,424,50,29,"s","up"],[780,424,40,29,"d","up"]],"triggers":[{"x":146,"type":"crush","id":"c","bottom":424},{"x":445,"type":"reverse","duration":110},{"x":501,"type":"pop","id":"s"},{"x":650,"type":"fall","id":"a","delay":0},{"x":727,"type":"pop","id":"d"}]},
+{"name":"Free upgrade","spawn":[54,424],"door":[852,255],"platforms":[[0,424,310,136,null],[428,254,194,306,null],[622,254,113,306,"a"],[735,255,225,305,null],[123,80,142,121,null]],"spikes":[[124,201,141,42,"u","down"],[508,254,51,29,"s","up"],[800,255,32,29,"d","up"]],"triggers":[{"x":228,"type":"spring","end":302,"y":424,"yEnd":425,"ground":true},{"x":236,"type":"pop","id":"u"},{"x":445,"type":"pop","id":"s"},{"x":683,"type":"fall","id":"a","delay":0},{"x":743,"type":"pop","id":"d"}]},
+{"name":"Under new management","spawn":[54,424],"door":[860,424],"platforms":[[0,424,960,136,null],[154,326,66,20,null,"hidden"],[364,80,96,162,"a"],[700,80,96,162,"b"]],"spikes":[[235,424,44,29,null,"up"],[640,424,57,29,"s","up"],[492,424,53,29,"q","up"]],"triggers":[{"x":319,"type":"crush","id":"a","bottom":424},{"x":485,"type":"slide","id":"s","to":452,"speed":9},{"x":470,"type":"pop","id":"q","onJump":true,"end":565,"delay":26},{"x":623,"type":"crush","id":"b","bottom":424}]},
+{"name":"Your call is important","spawn":[54,424],"door":[851,424],"platforms":[[0,424,231,136,null],[231,424,60,136,"a"],[323,424,60,136,"b"],[383,424,463,136,null],[846,424,64,136,"lift"],[910,424,50,136,null],[508,344,102,22],[680,263,154,22]],"spikes":[[442,424,40,29,"s","up"],[697,424,50,29,"d","up"],[816,424,35,29,"e","up"]],"triggers":[{"x":160,"type":"split","id":null,"ids":["a","b"],"distance":60},{"x":380,"type":"pop","id":"s","onLand":true,"delay":12},{"x":657,"type":"pop","id":"d"},{"x":821,"type":"pop","id":"e"},{"x":820,"type":"move","to":[725,263],"drop":true}]},
+{"name":"Warranty void","spawn":[54,424],"door":[858,283],"platforms":[[0,424,240,136,null],[320,352,167,208,null],[487,352,121,208,"a"],[608,352,89,208,null],[776,283,184,277,null],[35,80,94,226,null]],"spikes":[[320,358,50,27,"w","left"],[627,352,42,29,"d","up"],[295,424,42,29,"s","up"],[926,215,50,27,"e","left"]],"triggers":[{"x":149,"type":"pop","id":"w"},{"x":130,"type":"slide","id":"s","to":208,"speed":10},{"x":460,"type":"fall","id":"a","delay":11},{"x":608,"type":"pop","id":"d","onLand":true,"delay":12},{"x":631,"type":"reverse","duration":130},{"x":807,"type":"pop","id":"e"}]},
+{"name":"Express delivery","spawn":[54,424],"door":[834,424],"platforms":[[0,424,228,136,null],[228,424,47,136,"b0"],[275,424,47,136,"b1"],[322,424,47,136,"b2"],[369,424,47,136,"b3"],[416,424,47,136,"b4"],[463,424,47,136,"b5"],[510,424,47,136,"b6"],[557,424,47,136,"b7"],[604,424,47,136,"b8"],[651,424,309,136,null],[476,342,173,23],[286,257,161,22]],"spikes":[[374,424,50,29,"s","up"],[715,424,32,29,"d","up"],[520,342,40,29,"q","up"]],"triggers":[{"x":229,"type":"bridge","ids":["b0","b1","b2","b3","b4","b5","b6","b7","b8"],"interval":9,"delay":9},{"x":331,"type":"pop","id":"s"},{"x":701,"type":"pop","id":"d"},{"x":784,"type":"move","to":[527,342],"teleport":true},{"x":0,"type":"move","to":[306,257],"after":3,"end":635,"yEnd":347},{"x":0,"type":"pop","id":"q","after":4,"delay":17}]},
+{"name":"Personal space","spawn":[54,424],"door":[849,424],"platforms":[[0,424,342,136,null],[342,424,144,136,"a"],[486,424,474,136,null],[101,80,197,228,null],[623,80,99,167,"b"]],"spikes":[[167,424,44,20,"a","up"],[126,308,130,20,"c","down"],[812,424,42,29,"s","up"],[568,424,37,29,"d","up"]],"triggers":[{"x":134,"type":"pop","id":"a"},{"x":130,"type":"pop","id":"c","onJump":true,"end":255},{"x":315,"type":"fall","id":"a","delay":0},{"x":490,"type":"pop","id":"d","onLand":true,"delay":12},{"x":497,"type":"crush","id":"b","bottom":424},{"x":563,"type":"slide","id":"s","to":620,"speed":11}]},
+{"name":"A small detour","spawn":[54,424],"door":[845,249],"platforms":[[0,424,243,136,null],[326,346,157,214,null],[483,346,132,214,"a"],[615,346,115,214,null],[793,249,167,311,null],[434,80,104,112,"c"]],"spikes":[[390,346,40,29,"s","up"],[326,355,50,27,"q","left"],[648,346,47,29,"d","up"],[926,194,50,27,"e","left"]],"triggers":[{"x":167,"type":"pop","id":"q"},{"x":352,"type":"pop","id":"s","onLand":true,"delay":18},{"x":352,"type":"crush","id":"c","bottom":346},{"x":452,"type":"fall","id":"a","delay":0},{"x":625,"type":"pop","id":"d","onLand":true,"delay":12},{"x":828,"type":"pop","id":"e"}]},
+{"name":"Second thoughts","spawn":[54,424],"door":[843,424],"platforms":[[0,424,255,136,null],[255,424,127,136,"a"],[382,424,578,136,null],[570,344,91,22],[384,263,117,22],[207,182,114,22]],"spikes":[[464,424,52,29,null,"up"],[769,424,42,29,"d","up"],[630,344,46,29,"q","up"]],"triggers":[{"x":210,"type":"fall","id":"a","delay":0},{"x":380,"type":"saw","id":null,"onJump":true,"end":470,"from":[648,405],"speed":-9},{"x":700,"type":"slide","id":"d","to":731,"speed":9},{"x":805,"type":"move","to":[602,344]},{"x":0,"type":"move","to":[232,182],"after":3,"end":712,"yEnd":350,"teleport":true},{"x":0,"type":"pop","id":"q","after":4,"delay":17}]},
+{"name":"Final offer","spawn":[54,424],"door":[853,424],"platforms":[[0,424,244,136,null],[244,424,49,136,"b0"],[293,424,49,136,"b1"],[342,424,49,136,"b2"],[391,424,49,136,"b3"],[440,424,49,136,"b4"],[489,424,49,136,"b5"],[538,424,49,136,"b6"],[587,424,49,136,"b7"],[636,424,214,136,null],[850,424,63,136,"lift"],[913,424,47,136,null],[578,343,86,24],[401,262,115,24],[199,181,145,24]],"spikes":[[152,424,49,29,null,"up"],[412,424,55,29,"s","up"],[744,424,59,29,"d","up"],[453,262,45,29,"q","up"]],"triggers":[{"x":0,"type":"reverse","id":null,"yEnd":344,"end":688,"after":4,"duration":105},{"x":245,"type":"bridge","ids":["b0","b1","b2","b3","b4","b5","b6","b7"],"interval":9,"delay":9},{"x":344,"type":"pop","id":"s"},{"x":680,"type":"slide","id":"d","to":703,"speed":10},{"x":821,"type":"move","to":[240,181],"drop":true},{"x":0,"type":"pop","id":"q","onLand":true,"y":260,"yEnd":264,"end":530,"delay":10}]}];
 const $=s=>document.querySelector(s), c=$('canvas').getContext('2d');
 const ink='#21162e',gold='#ffda52',cream='#fff1c8',red='#ff5151',mint='#8fffd1';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),pad=n=>String(n).padStart(2,'0');
@@ -156,19 +163,21 @@ class Particles{
 const fx=new Particles(),cam=new Camera();
 const overlaps=(p,b)=>p.x<b.x+b.w&&p.x+p.w>b.x&&p.y<b.y+b.h&&p.y+p.h>b.y;
 class Player{
- constructor([x,y]){Object.assign(this,{x,y:y-32,w:26,h:32,vy:0,ground:true,coyote:6,buffer:0,face:1,scale:1,stride:0})}
+ constructor([x,y]){Object.assign(this,{x,y:y-32,w:26,h:32,vy:0,ground:true,coyote:90,buffer:0,face:1,scale:1,stride:0})}
  draw(){hero(this.x+13,this.y+32,this.face,this.scale+(this.ground&&!this.stride?.026*Math.sin(performance.now()*.005):0),this.ground?Math.sin(this.stride)*3:4)}
 }
+// 90 ms grace windows sampled at 60 Hz. Releasing jump cuts ascent,
+// except during an involuntary spring launch.
 class Physics{
  static step(p,k,blocks){
-  const dx=k.dir*5;
+  const dx=k.dir*5.5;
   if(dx){p.face=Math.sign(dx);p.stride+=.52}else p.stride=0;
   p.scale+=(1-p.scale)*.22;
-  if(k.tap)p.buffer=6;
+  if(k.tap)p.buffer=90;
   const jumped=p.buffer>0&&p.coyote>0;
-  if(jumped){p.vy=-15;p.ground=false;p.coyote=p.buffer=0;p.scale=1.28;audio.play('jump')}
-  if(!k.hold&&p.vy< -6)p.vy=-6;
-  p.vy=Math.min(18,p.vy+.6);
+  if(jumped){p.vy=-12;p.ground=false;p.coyote=p.buffer=0;p.scale=1.28;audio.play('jump')}
+  if(!p.boost&&!k.hold&&p.vy< -6)p.vy=-6;
+  p.vy=Math.min(18,p.vy+.68);
   p.x=clamp(p.x+dx,0,960-p.w);
   for(const b of blocks)if(b.kind!=='fake'&&overlaps(p,b)){
    if(b.kind==='hidden')b.seen=true;
@@ -181,61 +190,117 @@ class Physics{
    else if(p.vy<0)p.y=b.y+b.h;
    p.vy=0
   }
-  if(p.ground&&!was){p.scale=.73;fx.burst(p.x+13,p.y+31,7,[cream,'#f68955'],4,12)}
-  p.coyote=p.ground?6:was&&!jumped?6:Math.max(0,p.coyote-1);
-  if(p.buffer)p.buffer--;
+  if(p.vy>=0)p.boost=false;
+  p.landed=p.ground&&!was;
+  if(p.landed){p.scale=.73;fx.burst(p.x+13,p.y+31,7,[cream,'#f68955'],4,12)}
+  p.coyote=p.ground?90:Math.max(0,p.coyote-1000/60);
+  p.buffer=Math.max(0,p.buffer-1000/60);
   return jumped
  }
 }
 class Door{
  constructor([x,y]){Object.assign(this,{x,y:y-65,w:44,h:65})}
- tick(){if(this.to){this.x+=(this.to[0]-this.x)*.19;this.y+=(this.to[1]-65-this.y)*.19;if(Math.abs(this.to[0]-this.x)+Math.abs(this.to[1]-65-this.y)<1){this.x=this.to[0];this.y=this.to[1]-65;this.to=null}}}
+ move(t){
+  this.to=t.to;this.drop=t.drop?17:0;
+  if(t.teleport){this.x=t.to[0];this.y=t.to[1]-65;this.to=null}
+ }
+ tick(){
+  if(!this.to)return;
+  if(this.drop){this.y+=10;this.drop--;return}
+  const dx=this.to[0]-this.x,dy=this.to[1]-65-this.y;
+  this.x+=dx*.22;this.y+=dy*.22;
+  if(Math.abs(dx)+Math.abs(dy)<1){this.x=this.to[0];this.y=this.to[1]-65;this.to=null}
+ }
+}
+// Spike coordinates are the start of the base. Transform the inset player
+// rectangle into local coordinates along the base and out towards the tips.
+class Spike{
+ constructor([x,y,w,h,id,dir='up']){
+  Object.assign(this,{x,y,w,h,id,dir,rise:id?0:1,n:Math.ceil(w/23)})
+ }
+ hits(p){
+  if(!this.rise)return false;
+  const dx=p.x-this.x,dy=p.y-this.y;
+  const vertical=this.dir==='up'||this.dir==='down';
+  const start=(vertical?dx:dy)+2,end=start+(vertical?p.w:p.h)-4;
+  const near={up:-dy-p.h,down:dy,left:-dx-p.w,right:dx}[this.dir]+2;
+  if(near>=this.h*this.rise||near+(vertical?p.h:p.w)-4<=0||end<0||start>this.w)return false;
+  const w=this.w/this.n;
+  for(let i=0;i<this.n;i++){
+   const mid=w*(i+.5),d=Math.abs(mid-clamp(mid,start,end));
+   if(d<w/2&&near<this.h*this.rise*(1-2*d/w)-1)return true
+  }
+  return false
+ }
+ draw(){
+  if(!this.rise)return;
+  c.save();c.translate(this.x,this.y);
+  if(this.dir==='down')c.scale(1,-1);
+  if(this.dir==='right')c.rotate(Math.PI/2);
+  if(this.dir==='left'){c.rotate(Math.PI/2);c.scale(1,-1)}
+  teeth(0,0,this.w,this.h*this.rise);c.restore()
+ }
 }
 class TrapEngine{
  constructor(data){
-  this.blocks=data.platforms.map(([x,y,w,h,id,kind])=>({x,y,w,h,id,kind,base:x}));
-  this.spikes=data.spikes.map(([x,y,w,h,id])=>({x,y,w,h,id,rise:id?0:1}));
-  this.actions=data.triggers.map(t=>({...t}));this.saws=[];this.reverse=0
+  this.blocks=[[0,0,960,80],[0,80,34,480],[926,80,34,480],...data.platforms].map(([x,y,w,h,id,kind])=>({x,y,w,h,id,kind,base:x,top:y}));
+  this.spikes=data.spikes.map(s=>new Spike(s));
+  this.actions=data.triggers.map(t=>({...t}));this.reverse=this.flash=0;this.saws=[]
  }
- tick(p,door,jumped){
+ ready(t,p,jump){
+  const x=p.x+13,y=p.y+p.h;
+  return x>=(t.x??0)&&x<=(t.end??960)&&y>=(t.y??0)&&y<=(t.yEnd??600)
+   &&(!t.ground||p.ground)&&(!t.onJump||jump)&&(!t.onLand||p.landed)
+   &&(t.after==null||this.actions[t.after].age>0)
+ }
+ tick(p,door,jump){
   if(this.reverse)this.reverse--;
+  if(this.flash)this.flash--;
+  const block=id=>this.blocks.find(b=>b.id===id);
   for(const t of this.actions){
    if(t.age===undefined){
-    if(p.x+13<t.x||p.x+13>(t.end??960)||(t.on==='jump'&&!jumped))continue;
-    t.age=0;
-    audio.play(['pop','fall'].includes(t.type)?t.type:'trap');
-    if(t.type==='move')door.to=t.to;
-    if(t.type==='saw')this.saws.push({x:t.from[0],y:t.from[1],vx:t.speed});
-    if(t.type==='reverse')this.reverse=t.duration;
-    if(['fall','split'].includes(t.type))cam.shake(4)
+    if(!this.ready(t,p,jump))continue;
+    t.age=-(t.delay||0)
    }
-   const a=++t.age,b=this.blocks.find(b=>b.id===t.id);
-   if(t.type==='pop')this.spikes.find(s=>s.id===t.id).rise=Math.min(1,a/5);
-   if(t.type==='fall')b.y=Math.min(620,b.y+a*1.4);
-   if(t.type==='split')t.ids.forEach((id,i)=>{const part=this.blocks.find(b=>b.id===id);part.x=part.base+(i?1:-1)*t.distance*Math.min(1,a/13)});
-   if(t.type==='crush'){
-    b.origin??=b.y;
-    const down=t.bottom-b.h;
-    b.y=b.origin+(down-b.origin)*clamp(Math.min((a-6)/13,(54-a)/18),0,1);
-    if(a===19){cam.shake(10);audio.play('fall')}
-    if(a<=19&&overlaps(p,b))return true
+   const a=++t.age;
+   if(a<=0||t.done)continue;
+   const b=block(t.id),s=this.spikes.find(s=>s.id===t.id);
+   if(a===1&&t.type!=='reverse')audio.play(({fall:'fall',pop:'pop',spring:'jump'})[t.type]||'trap');
+   switch(t.type){
+    case 'move':door.move(t);t.done=true;break;
+    case 'reverse':this.reverse=t.duration;this.flash=6;t.done=true;break;
+    case 'spring':
+     p.vy=-17.7;p.ground=false;p.coyote=p.buffer=0;p.boost=true;p.scale=1.35;
+     fx.burst(p.x+13,p.y+32,14,[gold,cream],6,18);t.done=true;break;
+    case 'pop':s.rise=Math.min(1,a/4);t.done=a>=4;break;
+    case 'slide':
+     s.rise=Math.min(1,a/3);s.x+=clamp(t.to-s.x,-t.speed,t.speed);t.done=s.x===t.to&&a>=3;break;
+    case 'fall':b.y=Math.min(620,b.top+a*a*1.1);t.done=b.y===620;break;
+    case 'bridge':
+     t.ids.forEach((id,i)=>{
+      const tile=block(id),age=a-i*t.interval;
+      if(age>0)tile.y=Math.min(620,tile.top+age*age*.93);
+      if(age===1)audio.play('fall')
+     });t.done=a>t.ids.length*t.interval+22;break;
+    case 'split':
+     t.ids.forEach((id,i)=>{const tile=block(id);tile.x=tile.base+(i?1:-1)*t.distance*Math.min(1,a/11)});
+     t.done=a>=11;break;
+    case 'crush':
+     b.start??=b.h;
+     b.h=b.start+(t.bottom-b.top-b.start)*clamp(Math.min((a-4)/12,(49-a)/15),0,1);
+     if(a===16){cam.shake(9);audio.play('fall')}
+     if(a<=16&&overlaps(p,b))return true;
+     t.done=a>=49;break;
+    case 'saw':this.saws.push({x:t.from[0],y:t.from[1],vx:t.speed});t.done=true;break
    }
   }
+  if(door.drop){const lift=block('lift');if(lift)lift.y+=10}
   door.tick();
   for(const s of this.saws){s.x+=s.vx;if(Math.hypot(s.x-clamp(s.x,p.x,p.x+p.w),s.y-clamp(s.y,p.y,p.y+p.h))<19)return true}
-  return this.spikes.some(s=>{
-   if(!s.rise||p.y>=s.y||p.y+p.h<=s.y-s.h*s.rise+4)return false;
-   const n=Math.ceil(s.w/26),width=s.w/n;
-   for(let i=0;i<n;i++){
-    const tip=s.x+(i+.5)*width;
-    const distance=Math.abs(tip-clamp(tip,p.x+2,p.x+p.w-2));
-    if(distance<width/2&&p.y+p.h>s.y-s.h*s.rise*(1-2*distance/width)+4)return true
-   }
-   return false
-  })
+  return this.spikes.some(s=>s.hits(p))
  }
 }
-// Pixel artwork
+
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function poly(color,...points){c.fillStyle=color;c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.fill()}
 function label(s,x,y,size,color=cream){c.fillStyle=color;c.textAlign='center';c.font='bold '+size+'px monospace';c.fillText(s,x,y)}
@@ -255,48 +320,63 @@ function portal(x,y,t){
  c.restore()
 }
 function teeth(x,y,w,h){
- let n=Math.ceil(w/26),d=w/n;
+ let n=Math.ceil(w/23),d=w/n;
  for(let i=0;i<n;i++,x+=d){
   poly(red,x,y,x+d/2,y-h,x+d,y);poly('#ffb383',x,y,x+d/2,y-h,x+d*.4,y)
  }
 }
+// Each group of five rooms uses a separate wall, recess, floor and rim palette.
+const palettes=[
+ ['#ae503c','#964333','#2a1922','#f39e62','#f9c083'],
+ ['#96405a','#80384f','#21172b','#fa9977','#ffbb94'],
+ ['#a73c31','#8c302b','#21161d','#ff8554','#ffb76c']
+];
 function block(x,y,w,h){
- rect(x,y,w,h,ink);rect(x,y,w,5,'#ff9961');rect(x,y+5,w,6,'#a64147');
- for(let j=0;j<w-12;j+=26)rect(x+j,y+11,12,5,'#58243e')
+ rect(x,y,w,h,ink);rect(x,y,w,5,'#ff9961');rect(x,y+5,w,6,'#a64147')
 }
-function background(){
- const g=c.createLinearGradient(0,0,0,442);
- ['#271932','#692641','#cf4940','#ff8a47','#ffbb61'].forEach((v,i)=>g.addColorStop(i/4,v));
- rect(0,0,960,540,g);
- for(let i=0;i<84;i++){
-  const x=(i*313)%960,y=(i*i*17)%234;
-  rect(x,y,2,2,'#ffc59b99');if(i%9===0){rect(x-3,y,8,2,cream);rect(x,y-3,2,8,cream)}
- }
- for(let dy=-102;dy<=102;dy+=3){
-  let w=Math.round(Math.sqrt(10404-dy*dy)/3)*3;
-  if(dy<0||dy%15>dy/11)rect(763-w,278+dy,w*2,3,dy<0?'#ffdf87':'#ffb457')
- }
- for(const [x,y,w] of [[24,215,141],[135,228,110],[588,226,103],[829,196,151],[366,317,118],[0,291,79]]){
-  rect(x,y,w,5,'#ffa26a88');rect(x+w*.3,y-5,w*.56,5,'#ffa26a88');rect(x+w*.48,y-10,w*.25,5,'#ffa26a88')
- }
- for(let j=0;j<3;j++){
-  const color=['#c44945','#893044','#52203d'][j];
-  for(let x=0;x<960;x+=6){
-   let y=318+j*42+Math.sin(x/60+j*4)*22+Math.sin(x/17)*5;
-   rect(x,Math.round(y/6)*6,6,230,color)
-  }
-  for(const [x,y,w] of [[[270,268,90],[648,283,61],[915,247,90]],[[47,254,96],[708,332,135],[563,303,40]],[[845,320,90],[0,332,62],[208,376,121]]][j]){
-   rect(x,y,w,190,color);rect(x-7,y,w+14,11,color);rect(x-16,y+41,w+32,146,color);rect(x-32,y+66,w+64,132,color)
-  }
- }
- for(const [x,y,s] of [[176,407,1],[802,416,.7],[589,420,.5],[387,411,.45]]){
-  c.save();c.translate(x,y);c.scale(s,s);rect(0,-75,12,82,ink);rect(-18,-38,25,10,ink);rect(-18,-55,9,24,ink);rect(8,-50,23,10,ink);rect(22,-65,9,21,ink);c.restore()
- }
+function lamp(x,y,tint){
+ rect(x-31,y,62,8,'#21161d');rect(x-23,y+8,46,4,tint);
+ c.save();c.globalAlpha=.075;poly(tint,x-22,y+12,x+22,y+12,x+112,y+265,x-112,y+265);c.restore()
 }
-background();
-const scene=document.createElement('canvas');scene.width=960;scene.height=540;scene.getContext('2d').drawImage(c.canvas,0,0);
+function lobby(t){
+ rect(0,0,960,540,'#281725');rect(18,42,924,396,'#713043');
+ rect(37,55,886,383,'#a4483e');
+ for(let i=0;i<12;i++)rect(38+i*74,55,2,383,'#903b38');
+ for(const x of [62,811]){
+  rect(x,72,87,366,'#7e3435');rect(x+4,76,79,362,'#552633');
+  for(let y=85;y<420;y+=32)rect(x+12,y,63,10,'#341d2b');
+  lamp(x+44,55,'#ffd282')
+ }
+ for(let x=80;x<910;x+=100)rect(x,421,6,6,'#db7450');
+ rect(274,203,412,30,'#512536');label('H A R D   M O D E    /    1 5   R O O M S',480,224,14,'#ffc789');
+ for(let i=0;i<18;i++)rect(75+(i*151)%810,432-(t*18+i*61)%320,3,3,'#ffc07877')
+}
+function room(e){
+ const [wall,shade,solid,rim,light]=palettes[Math.floor(save.index/5)%3];
+ rect(-8,-8,976,556,wall);
+ for(let x=50;x<920;x+=146){
+  rect(x,96,132,352,shade);rect(x+3,99,126,344,wall);
+  for(let y of [105,405])for(let dx of [8,120])rect(x+dx,y,4,4,shade)
+ }
+ c.save();c.fillStyle=shade;c.textAlign='center';c.font='1000 148px Arial,sans-serif';c.fillText(pad(save.index+1),480,300);c.restore();
+ for(const x of [264,696])lamp(x,80,light);
+ for(let i=0;i<2;i++){
+  const x=i?783:83;rect(x,174,95,53,shade);
+  for(let j=0;j<4;j++)rect(x+7,181+j*10,81,5,wall)
+ }
+ // Draw the entire outline first, then fill the union. No internal tile seams.
+ for(const edge of [true,false])for(const b of e.blocks){
+  if(b.kind==='hidden'&&!b.seen)continue;
+  const x=Math.round(b.x),y=Math.round(b.y),w=Math.round(b.x+b.w)-x,h=Math.round(b.y+b.h)-y;
+  if(edge)rect(x-3,y-3,w+6,h+6,rim);
+  else rect(x,y,w,h,solid)
+ }
+ for(const b of e.blocks)if(b.kind==='hidden'&&b.seen)rect(b.x,b.y,b.w,b.h,shade)
+}
+
 const letters={B:[30,17,17,30,17,17,30],A:[14,17,17,31,17,17,17],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],X:[17,17,10,4,10,17,17],I:[31,4,4,4,4,4,31],T:[31,4,4,4,4,4,4]};
 function title(t){
+ lobby(t);
  for(const [offset,padding,color] of [[10,5,ink],[5,0,'#d45037'],[0,0,null]]){
   let x=186;
   for(const ch of 'BAD EXIT'){
@@ -311,30 +391,25 @@ function title(t){
  c.save();c.translate(700,438);c.scale(1.34,1.34);portal(0,0,t);c.restore()
 }
 function world(g,t){
- c.save();cam.apply();
  const e=g.traps;
- portal(g.door.x,g.door.y+65,t);
- for(const b of e.blocks){
-  if(b.kind==='hidden'&&!b.seen)continue;
-  c.globalAlpha=b.kind==='hidden'?.55:1;
-  block(b.x,b.y,b.w,b.h);c.globalAlpha=1;
-  if(b.origin!==undefined||b.y<0){
-   for(let x=b.x+8;x<b.x+b.w-14;x+=21)poly(gold,x,b.y+b.h-17,x+10,b.y+b.h-17,x+17,b.y+b.h-6,x+7,b.y+b.h-6)
-  }
- }
- for(const s of e.spikes)if(s.rise)teeth(s.x,s.y,s.w,s.h*s.rise);
+ c.save();cam.apply();
+ room(e);
+ 
+ if(g.door.y<540)portal(g.door.x,g.door.y+65,t);
+ for(const s of e.spikes)s.draw();
  for(const s of e.saws){
   c.save();c.translate(s.x,s.y);c.rotate(t*9);
   for(let i=0;i<10;i++){c.rotate(Math.PI/5);poly(red,-8,13,6,24,7,11)}
-  c.fillStyle=ink;c.beginPath();c.arc(0,0,15,0,7);c.fill();rect(-5,-5,10,10,cream);c.restore()
+  rect(-10,-10,20,20,ink);rect(-4,-4,8,8,cream);c.restore()
  }
  if(!g.dead)g.p.draw();
  fx.draw();c.restore();
+ if(e.flash)rect(0,0,960,540,'#fff2c31c');
  if(g.won&&save.index+1<levelsData.length){c.globalAlpha=Math.max(0,1-g.won/15);rect(0,0,960,540,ink);c.globalAlpha=1}
  if(g.fade){c.globalAlpha=g.fade/12;rect(0,0,960,540,ink);c.globalAlpha=1}
- label(levelsData[save.index].name.toUpperCase(),480,109,18,'#ffdfbb');
- if(e.reverse)label('←  REVERSED  →  '+(e.reverse/60).toFixed(1),480,162,23,gold)
+ if(!matchMedia('(orientation:portrait)').matches)label(levelsData[save.index].name.toUpperCase(),600,48,15,'#ffcb9e')
 }
+
 const paths={
  play:'M5 2L21 12 5 22Z',grid:'M2 2H11V11H2ZM13 2H22V11H13ZM2 13H11V22H2ZM13 13H22V22H13Z',
  sound:'M2 9H6L12 4V20L6 15H2ZM15 8Q20 12 15 16L14 14Q17 12 14 10ZM18 4Q28 12 18 20L17 18Q24 12 17 6Z',
@@ -365,7 +440,7 @@ class HUD{
   $('#play').innerHTML=icon('play')+(save.active?'RESUME '+pad(save.index+1):'PLAY')
  }
  update(){
-  $('#level').textContent=(save.practice?'PRACTICE ':'LV ')+pad(save.index+1)+' / '+levelsData.length;
+  $('#level').textContent=(save.practice?'PR ':'LV ')+pad(save.index+1)+' / '+levelsData.length;
   $('#deaths').textContent=save.deaths;
   $('#timer').textContent=time(save.elapsed)
  }
@@ -389,7 +464,7 @@ class ShareModal{
   save.active=false;save.save()
  }
  async copy(){
-  const msg='I survived Bad Exit '+(save.practice?'in practice':'— all '+levelsData.length+' levels')+' in '+time(save.elapsed)+' with '+save.deaths+' deaths. Can you beat that without blaming the floor?'+(/^https?:$/.test(location.protocol)?' '+location.origin+location.pathname:'');
+  const msg='I survived Bad Exit: Hard Mode '+(save.practice?'in practice':'— all '+levelsData.length+' levels')+' in '+time(save.elapsed)+' with '+save.deaths+' deaths. Can you beat that without blaming the floor?'+(/^https?:$/.test(location.protocol)?' '+location.origin+location.pathname:'');
   try{await navigator.clipboard.writeText(msg)}
   catch{
    const field=$('#copy');field.value=msg;field.hidden=false;field.select();
@@ -416,7 +491,7 @@ class LevelManager{
   if(this.traps.reverse)k.dir*=-1;
   const p=this.p,jump=Physics.step(p,k,this.traps.blocks);
   if(this.traps.tick(p,this.door,jump)||p.y>540){
-   this.dead=12;save.deaths++;cam.shake(12);audio.play('death');fx.burst(p.x+13,Math.min(520,p.y+16),28,[gold,cream,red],12,21);hud.update();save.save()
+   this.dead=11;save.deaths++;cam.shake(12);audio.play('death');fx.burst(p.x+13,Math.min(520,p.y+16),28,[gold,cream,red],12,21);hud.update();save.save()
   }else if(!this.door.to&&overlaps(p,this.door)){
    this.won=32;audio.play('win');fx.burst(p.x,p.y,70,[mint,gold,cream,red],15,49)
   }
@@ -451,7 +526,7 @@ class GameLoop{
    $('#timer').textContent=time(save.elapsed);
    if(now-this.saved>1000){save.save();this.saved=now}
   }else this.acc=0;
-  c.drawImage(scene,0,0);
+  
   if(mode==='game'||mode==='victory')world(game,now/1000);else title(now/1000);
   requestAnimationFrame(this.frame)
  }
