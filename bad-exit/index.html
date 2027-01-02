@@ -58,7 +58,7 @@ section button{height:8cqw;font-size:2.6cqw}
 <canvas width="960" height="540" aria-label="Bad Exit, an enclosed trap platformer"></canvas>
 <header><span id="brand"></span><button id="menu" aria-label="Pause and return to menu" hidden></button><span id="stats" hidden></span><button id="sound" aria-label="Mute"></button><button id="reset" aria-label="Restart level" hidden></button></header>
 <section id="home"><div class="row"><button class="primary" id="play">PLAY</button><button id="levels">LEVEL SELECT</button></div></section>
-<footer><span id="keys"><kbd>←</kbd> <kbd>→</kbd> MOVE　 <kbd>SPACE</kbd> JUMP　 <kbd>R</kbd> RESTART</span><span id="best"></span></footer>
+<footer><span id="keys"><kbd>←</kbd> <kbd>→</kbd> MOVE　 <kbd>SPACE</kbd> JUMP　 <kbd>R</kbd> RESTART</span><span id="best"></span><button id="counts" type="button" style="height:3.6cqw;font-size:inherit;padding:0 1cqw" title="Count visits, plays and level progress without sending an ID. Tap to toggle.">Anonymous stats</button></footer>
 <section class="overlay" id="select" hidden><h1>LEVEL SELECT</h1><div id="grid"></div><span style="font-size:1.45cqw">Selecting a level starts a new run. Only runs from 01 count for best time.</span><button id="back">← BACK</button></section>
 <section class="overlay" id="victory" hidden><h1 id="result"></h1><div id="score"></div><b id="record"></b><div class="row"><button class="primary" id="share">SHARE SCORE</button><button id="again">PLAY AGAIN</button></div><button id="return">MAIN MENU</button><input readonly id="copy" aria-label="Copy challenge" hidden></section>
 <nav hidden><button data-key="left" aria-label="Left"></button><button data-key="right" aria-label="Right"></button><button data-key="jump" aria-label="Jump"></button></nav>
@@ -475,7 +475,7 @@ class ShareModal{
 }
 class LevelManager{
  load(){
-  const d=levelsData[save.index];this.p=new Player(d.spawn);this.traps=new TrapEngine(d);this.door=new Door(d.door);
+  metrics('reach'+(save.index+1));const d=levelsData[save.index];this.p=new Player(d.spawn);this.traps=new TrapEngine(d);this.door=new Door(d.door);
   this.fade=10;this.dead=this.won=0;input.tap=false;fx.list=[];cam.power=0;hud.update();save.save()
  }
  step(k){
@@ -493,10 +493,34 @@ class LevelManager{
   if(this.traps.tick(p,this.door,jump)||p.y>540){
    this.dead=11;save.deaths++;cam.shake(12);audio.play('death');fx.burst(p.x+13,Math.min(520,p.y+16),28,[gold,cream,red],12,21);hud.update();save.save()
   }else if(!this.door.to&&overlaps(p,this.door)){
-   this.won=32;audio.play('win');fx.burst(p.x,p.y,70,[mint,gold,cream,red],15,49)
+   metrics('clear'+(save.index+1));if(!save.practice&&save.index+1===levelsData.length)metrics('finish');this.won=32;audio.play('win');fx.burst(p.x,p.y,70,[mint,gold,cream,red],15,49)
   }
  }
 }
+// Counts only. No browser identifier leaves the device.
+const metrics=(()=>{
+ const key='bad-exit:counts:', seen=new Set();
+ let disabled=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
+ function read(k){try{return localStorage.getItem(key+k)}catch{return null}}
+ function write(k,v){try{localStorage.setItem(key+k,v)}catch{}}
+ const toggle=document.getElementById('counts');
+ let off=disabled||read('off')==='1';
+ function label(){toggle.textContent='Anonymous stats: '+(off?'OFF':'ON');toggle.setAttribute('aria-pressed',String(!off))}
+ toggle.disabled=disabled;label();
+ toggle.onclick=()=>{off=!off;write('off',off?'1':'0');label();if(!off)open()};
+ function count(event){
+  if(off||seen.has(event))return;
+  seen.add(event);
+  const day=new Date(Date.now()+19800000).toISOString().slice(0,10);
+  const first=read(event)!==day;
+  const returning=event==='play'&&!!read(event)&&first;
+  write(event,day);
+  try{fetch('https://bad-exit-counts-br01.cheekyhare256.chatgpt.site/count',{method:'POST',body:event+':'+Number(first)+Number(returning),credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{})}catch{}
+ }
+ function open(){if(!document.hidden)count('open')}
+ document.addEventListener('visibilitychange',open);open();
+ return count
+})();
 let mode='home';
 const input=new InputHandler(),hud=new HUD(),game=new LevelManager(),share=new ShareModal();
 function start(index){
@@ -504,7 +528,7 @@ function start(index){
  if(index!==undefined||!save.active){
   Object.assign(save,{index:index??0,practice:(index??0)>0,elapsed:0,deaths:0,active:true})
  }
- hud.screen('game');game.load()
+ metrics('play');hud.screen('game');game.load()
 }
 function home(){save.save();hud.screen('home')}
 $('#play').onclick=()=>start();$('#levels').onclick=()=>hud.select();
